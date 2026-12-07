@@ -77,7 +77,7 @@ QUIZ_DISTRACTORS = (
 
 PROVIDERS: dict[str, dict[str, Any]] = {
     "copilot": {
-        "title": "GitHub Copilot — GH-300",
+        "title": "GitHub Copilot - GH-300",
         "kind": "Official certification preparation",
         "summary": "Prepare for Microsoft/GitHub Copilot certification objectives with responsible AI, product, prompting, data, privacy and administration practice.",
         "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-300",
@@ -91,7 +91,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "outline": "Official documentation learning track; reviewed 2026-12-05; not a verified certification syllabus.",
     },
     "claude": {
-        "title": "Claude Certified Architect — Foundations",
+        "title": "Claude Certified Architect - Foundations",
         "kind": "Official certification preparation",
         "summary": "Prepare for agent architecture, tools/MCP, Claude Code workflows, prompting/structured output, context, reliability and enterprise governance.",
         "source": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification",

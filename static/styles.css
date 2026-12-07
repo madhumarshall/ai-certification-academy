@@ -35,6 +35,7 @@ button:hover { border-color: var(--green); }
 button:disabled { opacity: .45; cursor: not-allowed; }
 button.primary { color: #06110b; background: var(--green); border-color: var(--green); font-weight: 700; }
 button.danger { color: var(--red); }
+button.wide { width: 100%; margin: -3px 0 12px; }
 .pill { display: inline-block; margin-right: 6px; padding: 3px 9px; color: var(--green); background: #153b35; border-radius: 999px; font-size: .75rem; text-transform: uppercase; }
 h2 { margin: 8px 0 18px; font-size: clamp(1.5rem, 3vw, 2.2rem); }
 h3 { color: var(--blue); margin: 0 0 7px; }
@@ -45,6 +46,8 @@ article, .quiz { padding: 15px 18px; border: 1px solid var(--line); border-radiu
 pre { overflow: auto; margin-top: 9px; padding: 17px; background: #03101a; border: 1px solid var(--line); border-radius: 10px; font: 13px/1.6 ui-monospace, Consolas, monospace; }
 #official-source { display: inline-block; color: var(--blue); margin-bottom: 18px; }
 .quiz { margin-top: 18px; }
+.empty-state { padding: 56px 28px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; background: rgba(13, 28, 45, .58); }
+.empty-state p { max-width: 620px; margin: 0 auto 18px; color: var(--muted); }
 .answer { display: block; width: 100%; margin: 7px 0; text-align: left; }
 .answer.correct { border-color: var(--green); background: #163b34; }
 .answer.wrong { border-color: var(--red); background: #3b1720; }

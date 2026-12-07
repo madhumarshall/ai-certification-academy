@@ -13,7 +13,7 @@ EXTRA_SOURCES = (
     ("openai-docs", "chatgpt", "OpenAI API documentation", "https://platform.openai.com/docs/"),
     ("openai-academy", "chatgpt", "OpenAI Academy", "https://academy.openai.com/"),
     ("codex-docs", "chatgpt", "OpenAI Codex CLI", "https://developers.openai.com/codex/cli/"),
-    ("claude-cert", "claude", "Claude Certified Architect — Foundations", PROVIDERS["claude"]["source"]),
+    ("claude-cert", "claude", "Claude Certified Architect - Foundations", PROVIDERS["claude"]["source"]),
     ("claude-docs", "claude", "Anthropic Claude documentation", "https://docs.anthropic.com/en/docs/overview"),
     ("claude-code", "claude", "Claude Code documentation", "https://docs.anthropic.com/en/docs/claude-code/overview"),
 )

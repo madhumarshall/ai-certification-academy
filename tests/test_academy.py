@@ -89,6 +89,9 @@ class CertificationAcademyTests(unittest.TestCase):
         )
         self.assertEqual(0, shown.returncode, shown.stderr)
         self.assertIn("not a claimed OpenAI certification", shown.stdout)
+        self.assertIn("01  CONCEPT", shown.stdout)
+        self.assertIn("02  HOW EXPERTS USE IT", shown.stdout)
+        self.assertIn("06  PROMPT / CODE / WORKFLOW EXAMPLE", shown.stdout)
 
     def test_cli_topic_view_opens_full_lesson_instead_of_repeating_action_menu(self) -> None:
         source = (ROOT / "runManually.py").read_text(encoding="utf-8")
@@ -141,6 +144,14 @@ class CertificationAcademyTests(unittest.TestCase):
         self.assertGreaterEqual(len(sources), 8)
         self.assertTrue(all(item["url"].startswith("https://") for item in sources))
         self.assertTrue(all(item["lastReviewed"] for item in sources))
+
+    def test_browser_hides_stale_lesson_for_empty_filter(self) -> None:
+        script = (ROOT / "static" / "app.js").read_text(encoding="utf-8")
+        page = (ROOT / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('byId("lesson-content").hidden = true', script)
+        self.assertIn('byId("empty-state").hidden = false', script)
+        self.assertIn('id="empty-state"', page)
+        self.assertIn('id="clear-filters"', page)
 
 
 if __name__ == "__main__":

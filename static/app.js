@@ -55,13 +55,18 @@ function renderTopicList() {
 function renderLesson() {
   const topic = state.topics[state.index];
   if (!topic) {
-    byId("title").textContent = "No matching topic";
+    byId("empty-state").hidden = false;
+    byId("lesson-content").hidden = true;
+    byId("topic-position").textContent = "No results";
+    document.title = "No matching topic — AI Certification Academy";
     byId("example").textContent = "";
     return;
   }
+  byId("empty-state").hidden = true;
+  byId("lesson-content").hidden = false;
   const provider = state.providers[topic.provider];
   byId("level").textContent = topic.level;
-  byId("provider-pill").textContent = provider.title.split(" — ")[0];
+  byId("provider-pill").textContent = provider.title.split(" - ")[0];
   byId("topic-position").textContent = `Topic ${state.index + 1} of ${state.topics.length}`;
   document.title = `${topic.title} — AI Certification Academy`;
   byId("group-title").textContent = topic.group;
@@ -144,6 +149,15 @@ byId("provider").onchange = event => {
 };
 byId("group").onchange = event => { state.group = event.target.value; state.index = 0; renderTopicList(); };
 byId("search").oninput = () => { state.index = 0; renderTopicList(); };
+function clearFilters() {
+  byId("search").value = "";
+  state.group = "__all__";
+  byId("group").value = "__all__";
+  state.index = 0;
+  renderTopicList();
+}
+byId("clear-filters").onclick = clearFilters;
+byId("empty-clear").onclick = clearFilters;
 byId("previous").onclick = () => { if (state.index > 0) { state.index--; renderTopicList(); } };
 byId("next").onclick = () => { if (state.index < state.topics.length - 1) { state.index++; renderTopicList(); } };
 byId("copy").onclick = async () => {
@@ -163,7 +177,10 @@ byId("studied").onclick = async () => {
   renderTopicList();
   toast("Studied progress recorded");
 };
-byId("quiz-reset").onclick = () => renderQuiz(state.topics[state.index]);
+byId("quiz-reset").onclick = () => {
+  const topic = state.topics[state.index];
+  if (topic) renderQuiz(topic);
+};
 byId("sources").onclick = async () => {
   const dialog = byId("source-dialog");
   await renderSources(await request("/api/sources"));

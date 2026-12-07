@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import shutil
+import textwrap
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +46,21 @@ def heading(title: str) -> None:
     print(paint(rule, "cyan"))
 
 
+def paragraph(text: str, *, indent: int = 4) -> None:
+    width = max(58, min(shutil.get_terminal_size((100, 30)).columns - indent, 110))
+    for line in text.splitlines() or [""]:
+        if not line:
+            print()
+            continue
+        print(textwrap.fill(line, width=width, initial_indent=" " * indent, subsequent_indent=" " * indent))
+
+
+def lesson_section(label: str, text: str, color: str = "cyan") -> None:
+    print()
+    print(paint(label, color, "bold"))
+    paragraph(text)
+
+
 def menu(title: str, items: list[tuple[str, Any]], *, back: bool = True) -> Any:
     heading(title)
     for index, (label, value) in enumerate(items, 1):
@@ -72,20 +89,20 @@ class CertificationApp:
 
     def explain(self, topic: Topic) -> None:
         provider = PROVIDERS[topic.provider]
-        heading(f"{topic.title} [{provider['title']}]")
-        print(paint("Group", "magenta", "bold") + f": {topic.group}")
-        print(paint("Level", "magenta", "bold") + f": {topic.level}")
-        print(paint("\nConcept", "cyan", "bold") + f": {topic.concept}")
-        print(paint("\nHow experts use it", "green", "bold") + f": {topic.usage}")
-        print(paint("\nScenario", "yellow", "bold") + f": {topic.scenario}")
-        print(paint("\nExam/readiness tip", "magenta", "bold") + f": {topic.exam_tip}")
-        print(paint("\nOfficial source", "cyan", "bold") + f": {topic.source}")
+        heading(topic.title)
+        paragraph(f"{provider['title']}  |  {topic.group}  |  {topic.level}", indent=0)
+        lesson_section("01  CONCEPT", topic.concept)
+        lesson_section("02  HOW EXPERTS USE IT", topic.usage, "green")
+        lesson_section("03  PRACTICE SCENARIO", topic.scenario, "yellow")
+        lesson_section("04  EXAM / READINESS TIP", topic.exam_tip, "magenta")
+        lesson_section("05  OFFICIAL SOURCE", topic.source)
 
     def example(self, topic: Topic) -> None:
         self.explain(topic)
-        print(paint("\nPROMPT / CODE / WORKFLOW EXAMPLE", "cyan", "bold"))
+        print()
+        print(paint("06  PROMPT / CODE / WORKFLOW EXAMPLE", "cyan", "bold"))
         for index, line in enumerate(topic.example.splitlines(), 1):
-            print(f"{index:>4} | {line}")
+            print(f"    {index:>3} | {line}")
 
     def quiz(self, topic: Topic) -> None:
         data = topic.to_dict()["quiz"]

@@ -31,6 +31,7 @@
       <label>Search topics
         <input id="search" type="search" placeholder="agents, privacy, prompt, MCP…">
       </label>
+      <button id="clear-filters" class="wide">Clear search and show all groups</button>
       <div class="topic-list" id="topics"></div>
       <div class="progress" id="progress-summary"></div>
     </aside>
@@ -47,6 +48,12 @@
           <button id="next">Next →</button>
         </nav>
       </div>
+      <div class="empty-state" id="empty-state" hidden>
+        <h2>No matching topic in this view</h2>
+        <p>Choose another domain or clear the search to see matching concepts, expert usage, examples and quiz questions.</p>
+        <button id="empty-clear" class="primary">Clear search and group</button>
+      </div>
+      <div id="lesson-content">
       <p class="track" id="group-title"></p>
       <h2 id="title">Choose a topic</h2>
       <div class="columns">
@@ -86,6 +93,7 @@
         <div id="answers"></div>
         <p id="feedback"></p>
       </section>
+      </div>
     </section>
   </main>
 
