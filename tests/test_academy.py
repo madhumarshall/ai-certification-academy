@@ -34,6 +34,7 @@ class CertificationAcademyTests(unittest.TestCase):
         self.assertGreaterEqual(len(self.catalog.all_topics), 70)
 
     def test_every_topic_has_learning_exam_and_quiz_content(self) -> None:
+        quiz_shapes = set()
         for topic in self.catalog.all_topics:
             with self.subTest(topic=topic.id):
                 data = topic.to_dict()
@@ -48,6 +49,8 @@ class CertificationAcademyTests(unittest.TestCase):
                     data["quiz"]["correctIndex"], range(len(data["quiz"]["answers"]))
                 )
                 self.assertEqual(topic.usage, data["quiz"]["answers"][data["quiz"]["correctIndex"]])
+                quiz_shapes.add(tuple(data["quiz"]["answers"]))
+        self.assertGreater(len(quiz_shapes), 40)
 
     def test_progress_persists_studied_topics_and_quizzes(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -86,6 +89,13 @@ class CertificationAcademyTests(unittest.TestCase):
         )
         self.assertEqual(0, shown.returncode, shown.stderr)
         self.assertIn("not a claimed OpenAI certification", shown.stdout)
+
+    def test_cli_topic_view_opens_full_lesson_instead_of_repeating_action_menu(self) -> None:
+        source = (ROOT / "runManually.py").read_text(encoding="utf-8")
+        topic_screen = source[source.index("def topic_screen"):source.index("def group_screen")]
+        self.assertIn("self.example(topic)", topic_screen)
+        self.assertNotIn('"explain"', topic_screen)
+        self.assertNotIn('"example"', topic_screen)
 
     def test_browser_catalog_progress_quiz_and_sources(self) -> None:
         server = CertificationServer(("127.0.0.1", 0))

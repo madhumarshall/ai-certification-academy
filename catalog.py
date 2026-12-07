@@ -22,12 +22,13 @@ class Topic:
     source_title: str
 
     def to_dict(self) -> dict[str, Any]:
-        wrong_answers = (
-            "Accept the first generated answer because it sounds confident.",
-            "Put credentials or sensitive customer data directly into the prompt.",
-            "Disable review and policy controls to complete the task faster.",
-        )
-        answers = [self.usage, *wrong_answers]
+        wrong_answers = QUIZ_DISTRACTORS
+        start = sum(map(ord, self.id)) % len(wrong_answers)
+        selected_wrongs = [
+            wrong_answers[(start + offset) % len(wrong_answers)]
+            for offset in range(3)
+        ]
+        answers = [self.usage, *selected_wrongs]
         correct_index = sum(map(ord, self.id)) % len(answers)
         answers.insert(correct_index, answers.pop(0))
         return {
@@ -44,12 +45,34 @@ class Topic:
             "source": self.source,
             "sourceTitle": self.source_title,
             "quiz": {
-                "question": f"Which action best demonstrates safe, effective use of {self.title}?",
+                "question": (
+                    f"You are handling {self.title.lower()} in a real project. "
+                    "Which action is the strongest answer?"
+                ),
                 "answers": answers,
                 "correctIndex": correct_index,
                 "rationale": self.usage,
             },
         }
+
+
+QUIZ_DISTRACTORS = (
+    "Accept the first generated answer because it sounds confident.",
+    "Put credentials or customer records directly into the prompt to improve context.",
+    "Disable approval, review and policy controls to finish faster.",
+    "Use the entire repository as context without checking relevance or sensitivity.",
+    "Treat a generated schema or test as proof that the source facts are correct.",
+    "Retry the same external action indefinitely until one attempt appears to work.",
+    "Assume a local user setting overrides organization policy and legal requirements.",
+    "Let an agent choose and execute an irreversible action without application policy.",
+    "Select the newest model name without measuring the task, latency, cost or availability.",
+    "Treat an empty or timed-out tool result as a successful result with no data.",
+    "Copy an example from public memory and skip license, version and dependency checks.",
+    "Save full prompts, secrets and personal data in permanent diagnostic logs.",
+    "Use a single broad agent/tool for every task instead of defining accountability.",
+    "Claim the exam objective is current without checking the dated official guide.",
+    "Infer missing source data to avoid returning an unknown or escalation.",
+)
 
 
 PROVIDERS: dict[str, dict[str, Any]] = {

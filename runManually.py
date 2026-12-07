@@ -17,6 +17,7 @@ from sources import refresh_sources, source_manifest
 
 BACK = "__back__"
 NEXT = "__next__"
+PREVIOUS = "__previous__"
 QUIT = "__quit__"
 COLORS = {
     "reset": "\033[0m",
@@ -100,25 +101,21 @@ class CertificationApp:
         print(data["rationale"])
 
     def topic_screen(self, topic: Topic) -> str:
+        self.example(topic)
         while True:
             action = menu(
-                f"{topic.title} [{PROVIDERS[topic.provider]['title']}]",
+                f"Lesson actions: {topic.title}",
                 [
-                    ("Understand concept and exam angle", "explain"),
-                    ("View prompt, code or workflow example", "example"),
                     ("Copy example", "copy"),
                     ("Practice one question", "quiz"),
                     ("Mark studied", "studied"),
+                    ("Previous topic", PREVIOUS),
                     ("Next topic", NEXT),
                 ],
             )
-            if action in {BACK, QUIT, NEXT}:
+            if action in {BACK, QUIT, PREVIOUS, NEXT}:
                 return action
-            if action == "explain":
-                self.explain(topic)
-            elif action == "example":
-                self.example(topic)
-            elif action == "copy":
+            if action == "copy":
                 print(copy_text(topic.example)["message"])
             elif action == "quiz":
                 self.quiz(topic)
@@ -141,6 +138,11 @@ class CertificationApp:
                 else:
                     print(paint("Reached the final topic in this group.", "green"))
                     return BACK
+            if action == PREVIOUS:
+                if index > 0:
+                    index -= 1
+                else:
+                    print(paint("This is the first topic in this group.", "yellow"))
 
     def provider_screen(self, provider: str) -> str:
         metadata = PROVIDERS[provider]

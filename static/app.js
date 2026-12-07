@@ -62,6 +62,8 @@ function renderLesson() {
   const provider = state.providers[topic.provider];
   byId("level").textContent = topic.level;
   byId("provider-pill").textContent = provider.title.split(" — ")[0];
+  byId("topic-position").textContent = `Topic ${state.index + 1} of ${state.topics.length}`;
+  document.title = `${topic.title} — AI Certification Academy`;
   byId("group-title").textContent = topic.group;
   byId("title").textContent = topic.title;
   byId("concept").textContent = topic.concept;
