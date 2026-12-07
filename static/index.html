@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Certification Academy</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">OFFICIAL-OBJECTIVE STUDY • ENTERPRISE READINESS • PRACTICE</p>
+      <h1>AI Certification Academy</h1>
+      <p class="subtitle">GitHub Copilot • ChatGPT/OpenAI • Claude/Anthropic</p>
+    </div>
+    <div class="header-actions">
+      <button id="sources">Latest source status</button>
+      <button id="quit" class="danger">Quit</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <label>Provider or certification track
+        <select id="provider"></select>
+      </label>
+      <div class="track-note" id="track-note"></div>
+      <label>Domain / group
+        <select id="group"></select>
+      </label>
+      <label>Search topics
+        <input id="search" type="search" placeholder="agents, privacy, prompt, MCP…">
+      </label>
+      <div class="topic-list" id="topics"></div>
+      <div class="progress" id="progress-summary"></div>
+    </aside>
+
+    <section class="lesson">
+      <div class="lesson-top">
+        <div>
+          <span class="pill" id="level"></span>
+          <span class="pill" id="provider-pill"></span>
+        </div>
+        <nav>
+          <button id="previous">← Back</button>
+          <button id="next">Next →</button>
+        </nav>
+      </div>
+      <p class="track" id="group-title"></p>
+      <h2 id="title">Choose a topic</h2>
+      <div class="columns">
+        <article>
+          <h3>Concept</h3>
+          <p id="concept"></p>
+        </article>
+        <article>
+          <h3>How experts use it</h3>
+          <p id="usage"></p>
+        </article>
+      </div>
+      <article class="scenario">
+        <h3>Certification scenario</h3>
+        <p id="scenario"></p>
+      </article>
+      <article class="tip">
+        <h3>Exam / readiness tip</h3>
+        <p id="exam-tip"></p>
+      </article>
+      <div class="code-head">
+        <h3>Prompt, code or workflow example</h3>
+        <div>
+          <button id="copy">Copy</button>
+          <button id="studied">Mark studied</button>
+        </div>
+      </div>
+      <pre><code id="example"></code></pre>
+      <a id="official-source" target="_blank" rel="noopener">Open official source</a>
+
+      <section class="quiz">
+        <div class="quiz-head">
+          <h3>Practice question</h3>
+          <button id="quiz-reset">Reset</button>
+        </div>
+        <p id="question"></p>
+        <div id="answers"></div>
+        <p id="feedback"></p>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="source-dialog">
+    <div class="dialog-head">
+      <h2>Latest official source status</h2>
+      <button id="close-sources">Close</button>
+    </div>
+    <p>Cached reviewed material remains useful if a live source check fails. The app never treats an unavailable source as proof that a topic is obsolete.</p>
+    <button id="refresh-sources" class="primary">Refresh official URLs</button>
+    <div id="source-results"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
