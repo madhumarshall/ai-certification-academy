@@ -81,6 +81,11 @@ Ubuntu/WSL:
 
 ```bash
 python3 /mnt/c/Agents/aiCertificationAcademy/runManually.py
+cd /mnt/c/Agents/aiCertificationAcademy
+./runManually.py
+./runManuallyUi.sh
+# If a copied filesystem lost executable bits:
+bash ./runManuallyUi.sh
 ```
 
 Navigate by provider, domain, topic, understand/example/quiz/studied, Next,
