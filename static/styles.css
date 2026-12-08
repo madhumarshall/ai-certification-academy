@@ -64,3 +64,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); }
   .topic-list { max-height: 220px; }
   .columns { grid-template-columns: 1fr; }
 }
+
+.header-actions{display:flex;gap:8px;align-items:center}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+dialog{width:min(920px,92vw);max-height:84vh;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}dialog::backdrop{background:rgba(0,0,0,.72)}
+.latest-card{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);overflow-wrap:anywhere}.latest-card.online{border-left:4px solid var(--green)}.latest-card.fallback{border-left:4px solid var(--yellow)}.latest-card h3 a{color:var(--blue)}.latest-card strong{color:var(--green)}.latest-card.fallback strong{color:var(--yellow)}.latest-card p{margin:7px 0}.latest-card small{display:block;margin-top:6px;color:var(--muted)}

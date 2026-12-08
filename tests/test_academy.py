@@ -6,7 +6,9 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.request
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,6 +16,8 @@ sys.path.insert(0, str(ROOT))
 
 from academy_tools import ProgressStore
 from catalog import CertificationCatalog, PROVIDERS
+from latest_updates import UpdateChecker
+from updates import SOURCES
 from sources import source_manifest
 from web_server import CertificationServer
 
@@ -134,6 +138,10 @@ class CertificationAcademyTests(unittest.TestCase):
                 self.assertTrue(result["correct"])
             with urllib.request.urlopen(base + "/api/sources", timeout=5) as response:
                 self.assertEqual(len(source_manifest()), len(json.loads(response.read())))
+            with urllib.request.urlopen(base + "/api/latest-updates", timeout=5) as response:
+                updates = json.loads(response.read())
+                self.assertEqual(len(SOURCES), len(updates))
+                self.assertTrue(all(item["status"] == "fallback" for item in updates))
         finally:
             server.shutdown()
             server.server_close()
@@ -152,6 +160,39 @@ class CertificationAcademyTests(unittest.TestCase):
         self.assertIn('byId("empty-state").hidden = false', script)
         self.assertIn('id="empty-state"', page)
         self.assertIn('id="clear-filters"', page)
+
+
+    def test_latest_updates_are_bounded_official_and_fall_back(self) -> None:
+        self.assertGreaterEqual(len(SOURCES), 4)
+        self.assertLessEqual(len(SOURCES), 8)
+        self.assertTrue(all(item["url"].startswith("https://") for item in SOURCES))
+        self.assertTrue(all(item["why"] and item["learnNext"] for item in SOURCES))
+        with tempfile.TemporaryDirectory() as directory:
+            checker = UpdateChecker([SOURCES[0]], Path(directory) / "updates.json", user_agent="academy-test")
+            with patch("latest_updates.urllib.request.urlopen", side_effect=urllib.error.URLError("TLS unavailable")):
+                result = checker.check()[0]
+            self.assertEqual("fallback", result["status"])
+            self.assertTrue(result["fallback"])
+            self.assertTrue(result["checkedAt"])
+            self.assertIn("not", result["whatChanged"].lower())
+            self.assertTrue((Path(directory) / "updates.json").is_file())
+            self.assertEqual("local cache", checker.snapshot()[0]["fallbackSource"])
+
+    def test_launcher_help_and_cached_latest_updates(self) -> None:
+        help_result = subprocess.run(
+            [sys.executable, str(ROOT / "runManually.py"), "--help"],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+        self.assertEqual(0, help_result.returncode, help_result.stderr)
+        self.assertIn("--latest", help_result.stdout)
+        cached = subprocess.run(
+            [sys.executable, str(ROOT / "runManually.py"), "--latest-cache"],
+            capture_output=True, text=True, timeout=30, check=False,
+        )
+        self.assertEqual(0, cached.returncode, cached.stderr)
+        self.assertIn("FALLBACK", cached.stdout)
+        self.assertIn("What changed:", cached.stdout)
+        self.assertIn("Learn next:", cached.stdout)
 
 
 if __name__ == "__main__":

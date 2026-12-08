@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 
 from academy_tools import ProgressStore
 from catalog import CertificationCatalog, PROVIDERS
+from updates import update_checker
 from sources import refresh_sources, source_manifest
 
 ROOT = Path(__file__).resolve().parent
@@ -21,6 +22,7 @@ class CertificationServer(ThreadingHTTPServer):
         super().__init__(address, CertificationHandler)
         self.catalog = CertificationCatalog()
         self.progress = ProgressStore(ROOT)
+        self.updates = update_checker(ROOT)
 
 
 class CertificationHandler(BaseHTTPRequestHandler):
@@ -54,6 +56,9 @@ class CertificationHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/sources":
             self._json(200, source_manifest())
+            return
+        if path == "/api/latest-updates":
+            self._json(200, self.server.updates.snapshot())
             return
         if path in {"/", "/index.html"}:
             self._file(STATIC / "index.html")
@@ -101,6 +106,9 @@ class CertificationHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/refresh-sources":
             self._json(200, refresh_sources())
+            return
+        if path == "/api/latest-updates/refresh":
+            self._json(200, self.server.updates.check())
             return
         if path == "/api/quit":
             self._json(200, {"ok": True})

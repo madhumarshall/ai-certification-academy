@@ -218,6 +218,47 @@ async function renderSources(items) {
   byId("source-results").replaceChildren(...nodes);
 }
 
+
+function renderLatestUpdates(items) {
+  const cards = items.map(item => {
+    const card = document.createElement("article");
+    card.className = `latest-card ${item.online ? "online" : "fallback"}`;
+    const heading = document.createElement("h3");
+    const link = document.createElement("a");
+    link.href = item.url; link.target = "_blank"; link.rel = "noopener"; link.textContent = item.title;
+    heading.append(link);
+    const status = document.createElement("strong");
+    status.textContent = item.online ? "ONLINE" : "FALLBACK";
+    const checked = document.createElement("p");
+    checked.textContent = `Checked at: ${item.checkedAt || "not checked yet"}${item.fallbackSource ? ` · ${item.fallbackSource}` : ""}`;
+    const changed = document.createElement("p");
+    changed.textContent = `What changed: ${item.whatChanged || "No update signal available."}`;
+    const why = document.createElement("p");
+    why.textContent = `Why it matters: ${item.why}`;
+    const next = document.createElement("p");
+    next.textContent = `Learn next: ${item.learnNext}`;
+    card.append(heading, status, checked, changed, why, next);
+    if (item.error) { const error = document.createElement("small"); error.textContent = `Fallback detail: ${item.error}`; card.append(error); }
+    if (item.limitation) { const limit = document.createElement("small"); limit.textContent = item.limitation; card.append(limit); }
+    return card;
+  });
+  byId("latest-results").replaceChildren(...cards);
+}
+
+byId("latest-updates").onclick = async () => {
+  const dialog = byId("latest-dialog");
+  try { renderLatestUpdates(await request("/api/latest-updates")); dialog.showModal(); }
+  catch (error) { toast(error.message); }
+};
+byId("close-latest").onclick = () => byId("latest-dialog").close();
+byId("refresh-latest").onclick = async () => {
+  const button = byId("refresh-latest");
+  button.disabled = true; button.textContent = "Checking…";
+  try { renderLatestUpdates(await request("/api/latest-updates/refresh", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"})); }
+  catch (error) { toast(error.message); }
+  finally { button.disabled = false; button.textContent = "Check official URLs"; }
+};
+
 byId("quit").onclick = async () => {
   try { await request("/api/quit", {method: "POST"}); } catch (_) {}
   document.body.innerHTML = "<main style='display:block;padding:10vh;text-align:center'><h1>Academy closed</h1><p>You can close this tab.</p></main>";

@@ -14,6 +14,7 @@
       <p class="subtitle">GitHub Copilot • ChatGPT/OpenAI • Claude/Anthropic</p>
     </div>
     <div class="header-actions">
+      <button id="latest-updates">Latest Updates</button>
       <button id="sources">Latest source status</button>
       <button id="quit" class="danger">Quit</button>
     </div>
@@ -105,6 +106,12 @@
     <p>Cached reviewed material remains useful if a live source check fails. The app never treats an unavailable source as proof that a topic is obsolete.</p>
     <button id="refresh-sources" class="primary">Refresh official URLs</button>
     <div id="source-results"></div>
+  </dialog>
+  <dialog id="latest-dialog">
+    <div class="dialog-head"><h2>Latest Updates</h2><button id="close-latest">Close</button></div>
+    <p>Official-source reachability and content fingerprints only. Exact release versions and feature claims must be verified on the linked page.</p>
+    <button id="refresh-latest" class="primary">Check official URLs</button>
+    <div id="latest-results"></div>
   </dialog>
   <div id="toast" role="status"></div>
   <script src="/static/app.js"></script>

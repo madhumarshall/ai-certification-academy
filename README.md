@@ -181,3 +181,18 @@ python -m unittest discover -s C:\Agents\aiCertificationAcademy\tests -v
 
 No third-party Python package is required. Network access is used only when the
 user explicitly selects a source refresh.
+
+## Latest Updates capability
+
+Use **Latest Updates** in either launcher, or run `python runManually.py --latest`. The standard-library-only checker visits at most six official HTTPS pages, records the checked-at UTC time, and stores results in ignored `.data/latest-updates.json`. It reports **ONLINE** or **FALLBACK**, an evidence-limited content-fingerprint change signal, why that source matters, and what to learn next. `--latest-cache` never accesses the network.
+
+Official URLs checked:
+
+- https://docs.github.com/en/copilot
+- https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-300
+- https://github.blog/changelog/label/copilot/
+- https://platform.openai.com/docs/
+- https://developers.openai.com/changelog/
+- https://docs.anthropic.com/en/docs/overview
+
+The checker deliberately does not scrape or invent a latest release, feature, exam objective, date, price or model name. Fingerprints can show that page content changed but cannot explain the exact change; network/TLS failures show cached or bundled metadata instead. Open each official URL to verify authoritative details before study, exam or deployment decisions.

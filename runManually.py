@@ -16,6 +16,8 @@ sys.path.insert(0, str(ROOT))
 from academy_tools import ProgressStore, copy_text
 from catalog import CertificationCatalog, PROVIDERS, Topic
 from sources import refresh_sources, source_manifest
+from latest_updates import print_updates
+from updates import update_checker
 
 BACK = "__back__"
 NEXT = "__next__"
@@ -86,6 +88,7 @@ class CertificationApp:
     def __init__(self) -> None:
         self.catalog = CertificationCatalog()
         self.progress = ProgressStore(ROOT)
+        self.updates = update_checker(ROOT)
 
     def explain(self, topic: Topic) -> None:
         provider = PROVIDERS[topic.provider]
@@ -207,6 +210,9 @@ class CertificationApp:
             "before booking or deployment. Cached reviewed content remains useful when refresh fails."
         )
 
+    def latest_updates(self, refresh: bool = True) -> None:
+        print_updates("Latest Updates - official certification and product sources", self.updates.check() if refresh else self.updates.snapshot())
+
     def start(self) -> int:
         while True:
             selected = menu(
@@ -217,6 +223,7 @@ class CertificationApp:
                 ]
                 + [
                     ("Search all tracks", "search"),
+                    ("Latest Updates - check current official sources", "latest"),
                     ("Latest topics and official source status", "sources"),
                 ],
                 back=False,
@@ -226,6 +233,8 @@ class CertificationApp:
             if selected == "search":
                 if self.search() == QUIT:
                     return 0
+            elif selected == "latest":
+                self.latest_updates(refresh=True)
             elif selected == "sources":
                 self.latest_sources(refresh=False)
             elif self.provider_screen(selected) == QUIT:
@@ -243,12 +252,17 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--sources", action="store_true")
     result.add_argument("--refresh-sources", action="store_true")
     result.add_argument("--progress", action="store_true")
+    result.add_argument("--latest", action="store_true", help="check bounded official documentation/release URLs")
+    result.add_argument("--latest-cache", action="store_true", help="show cached/bundled update metadata without network access")
     return result
 
 
 def main() -> int:
     args = parser().parse_args()
     app = CertificationApp()
+    if args.latest or args.latest_cache:
+        app.latest_updates(refresh=args.latest)
+        return 0
     if args.sources or args.refresh_sources:
         app.latest_sources(refresh=args.refresh_sources)
         return 0
